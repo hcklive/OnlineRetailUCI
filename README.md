@@ -37,7 +37,7 @@ OnlineRetailUCI/
 1. **Klon repoet**
 
    ```powershell
-   git clone <repo-url>
+   git clone https://github.com/hcklive/OnlineRetailUCI
    cd OnlineRetailUCI
    ```
 
@@ -76,7 +76,7 @@ OnlineRetailUCI/
    DB_PORT=5432
    DB_NAME=Online Retail II UCI
    DB_USER=postgres
-   DB_PASSWORD=ditt_passord
+   DB_PASSWORD= <DITT POSTGRESQL PASSORD>
    ```
 
    Denne filen skal **aldri** committes til git – den ligger allerede i `.gitignore`.
@@ -114,7 +114,6 @@ Scriptet gjør da følgende, i rekkefølge:
 
 Underveis skriver scriptet ut fremdrift til terminalen, blant annet antall rader som ble hentet, antall som ble godkjent, og antall som feilet.
 
-> Tips: For en rask test, kjør pipelinen først mot et lite utvalg av CSV-filen (f.eks. de første 1000 radene) i stedet for hele datasettet, siden radvis prosessering av 1 million+ rader tar en del tid.
 
 ## Feilhåndtering
 
