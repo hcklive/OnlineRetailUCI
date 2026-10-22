@@ -7,7 +7,13 @@ name = "OnlineRetailUCI"
 version = "22.10.2026"
 dependencies = [
     "pandas",
-    "psycopg2-binary",
+    "numpy",
+    "matplotlib",
+    "seaborn",
+    "openpyxl",
+    "jupyter",
+    "sqlalchemy",
+    "psycopg[binary]",
     "python-dotenv"
 ]
 requires-python = ">=3.12"

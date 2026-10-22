@@ -13,7 +13,7 @@ Et enkelt ETL-prosjekt (Extract, Transform, Load) som leser inn "Online Retail I
 
 ## Forutsetninger
 
-- Python 3.12 (eller nyere 3.x)
+- Python <= 3.12
 - PostgreSQL (testet med versjon 18), tilgjengelig via f.eks. pgAdmin 4
 - Git
 - IntelliJ IDEA (valgfritt, men prosjektet er satt opp for det)
