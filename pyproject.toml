@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "OnlineRetailUCI"
+version = "22.10.2026"
+dependencies = [
+    "pandas",
+    "psycopg2-binary",
+    "python-dotenv"
+]
+requires-python = ">=3.12"
+authors = [
+    {name = "Hans Kristian Klohs", email = "151678@usn.no"},
+    {name = "Nikodem Jan Niezgoda", email = "273722@usn.no"},
+    {name = "Guleed Ahmed Dirshe", email = "274084@usn.no"}
+]
+maintainers = [
+    {name = "Hans Kristian Klohs", email = "151678@usn.no"},
+    {name = "Nikodem Jan Niezgoda", email = "273722@usn.no"},
+    {name = "Guleed Ahmed Dirshe", email = "274084@usn.no"}
+]
+description = "BID3000 Home Exam Group Project"
+readme = "README.md"
+
+[project.urls]
+Repository = "https://github.com/hcklive/OnlineRetailUCI.git"
+
+[tool.hatch.build.targets.wheel]
+only-include = ["etl.py"]
