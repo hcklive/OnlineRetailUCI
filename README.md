@@ -64,7 +64,7 @@ OnlineRetailUCI/
 3. **Installer avhengigheter**
 
    ```powershell
-   pip install pandas psycopg2-binary python-dotenv
+   pip install .
    ```
 
 4. **Opprett `.env`-filen**
