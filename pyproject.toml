@@ -13,6 +13,7 @@ dependencies = [
     "openpyxl",
     "jupyter",
     "sqlalchemy",
+    "scikit-learn",
     "psycopg[binary]",
     "python-dotenv"
 ]
