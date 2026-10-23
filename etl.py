@@ -1,6 +1,7 @@
 import os
 import csv
 import time
+from pathlib import Path
 from datetime import datetime
 
 import pandas as pd
@@ -11,6 +12,7 @@ load_dotenv()
 
 CSV_PATH = "data/online_retail_II.csv"
 ERROR_DIR = "data/error"
+SQL_PATH = Path(__file__).parent / "sql" / "onlineRetailUci.sql"
 
 
 def get_connection():
@@ -24,13 +26,10 @@ def get_connection():
 
 
 def extract(path):
-    # Read everything as strings — we control all casting ourselves in transform()
     return pd.read_csv(path, dtype=str)
 
 
 def clean_row(row):
-    """Try to clean/cast a single row. Returns (cleaned_dict, None) on success,
-    or (None, reason_string) on failure."""
     try:
         invoice = row["Invoice"].strip()
         stock_code = row["StockCode"].strip()
@@ -45,7 +44,7 @@ def clean_row(row):
         if pd.isna(raw_customer_id) or raw_customer_id.strip() == "":
             customer_id = None
         else:
-            customer_id = int(float(raw_customer_id))  # handles "13085.0"
+            customer_id = int(float(raw_customer_id))
 
         return {
             "invoice": invoice, "stock_code": stock_code, "description": description,
@@ -89,23 +88,30 @@ def load(good_rows, conn):
         print("No rows to load.")
         return
     insert_sql = """
-                 INSERT INTO online_retail_staging
+                 INSERT INTO online_retail
                  (invoice, stock_code, description, quantity, invoice_date, price, customer_id, country)
                  VALUES (%(invoice)s, %(stock_code)s, %(description)s, %(quantity)s,
-                         %(invoice_date)s, %(price)s, %(customer_id)s, %(country)s) \
+                         %(invoice_date)s, %(price)s, %(customer_id)s, %(country)s)
                  """
     with conn.cursor() as cur:
+        cur.execute(SQL_PATH.read_text(encoding="utf-8"))
+        cur.execute("TRUNCATE online_retail")
         cur.executemany(insert_sql, good_rows)
     conn.commit()
-    print(f"Loaded {len(good_rows)} rows into online_retail_staging.")
+    print(f"Loaded {len(good_rows)} rows into online_retail.")
+    print("2/2 complete")
 
 
 def main():
     df = extract(CSV_PATH)
     print(f"Extracted {len(df)} rows from CSV.")
+    print(f"This process may take a while.")
+    print(f"Running...")
 
     good_rows, error_rows = transform(df)
     print(f"{len(good_rows)} rows passed cleaning, {len(error_rows)} rows failed.")
+    print(f"1/2 complete")
+    print(f"Running...")
 
     write_errors(error_rows)
 
@@ -114,6 +120,7 @@ def main():
         load(good_rows, conn)
     finally:
         conn.close()
+        print(f"Process completed.")
 
 
 if __name__ == "__main__":

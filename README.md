@@ -1,6 +1,6 @@
 # OnlineRetailUCI – ETL-pipeline
 
-Et enkelt ETL-prosjekt (Extract, Transform, Load) som leser inn "Online Retail II"-datasettet fra en CSV-fil, renser og validerer dataene, og laster de godkjente radene inn i en staging-tabell i PostgreSQL. Rader som feiler under rensing blir ikke forkastet, men skrevet ut til en egen feil-mappe sammen med årsaken til at de feilet.
+Et enkelt ETL-prosjekt (Extract, Transform, Load) som leser inn "Online Retail II"-datasettet fra en CSV-fil, renser og validerer dataene, og laster de godkjente radene inn i en staging-tabell (`online_retail`) i PostgreSQL. Rader som feiler under rensing blir ikke forkastet, men skrevet ut til en egen feil-mappe sammen med årsaken til at de feilet.
 
 ## Innhold
 
@@ -26,6 +26,8 @@ OnlineRetailUCI/
 ├── data/
 │   ├── online_retail_II.csv   # Rådata (CSV)
 │   └── error/                 # Rader som feilet under transform() havner her
+├── sql/
+│   └── onlineRetailUci.sql    # Oppretter tabellen online_retail (kjøres av etl.py)
 ├── .env                    # Databasekredensialer (ikke i git)
 ├── .gitignore
 ├── etl.py                  # Selve ETL-scriptet
@@ -83,10 +85,13 @@ OnlineRetailUCI/
 
 ## Databaseoppsett
 
-Før scriptet kjøres må staging-tabellen finnes i databasen. Kjør følgende i Query Tool i pgAdmin (eller psql):
+Du trenger bare en tom database. Tabellen opprettes automatisk når scriptet kjøres, så du trenger ikke lage den selv.
+
+1. Åpne pgAdmin, høyreklikk **Databases → Create → Database**, og kall den `Online Retail II UCI` (samme navn som `DB_NAME` i `.env`).
+2. Tabellen `online_retail` opprettes av `etl.py` ut fra `sql/onlineRetailUci.sql`, som inneholder:
 
 ```sql
-CREATE TABLE online_retail_staging (
+CREATE TABLE IF NOT EXISTS online_retail (
     invoice       TEXT,
     stock_code    TEXT,
     description   TEXT,
@@ -100,7 +105,7 @@ CREATE TABLE online_retail_staging (
 
 ## Kjøre pipelinen
 
-Med `.venv` aktivert og `.env` på plass:
+Med `.venv` aktivert, `.env` på plass og databasen opprettet:
 
 ```powershell
 python etl.py
@@ -109,11 +114,10 @@ python etl.py
 Scriptet gjør da følgende, i rekkefølge:
 
 1. **Extract** – leser `data/online_retail_II.csv` inn som en DataFrame (alt lest som tekst).
-2. **Transform** – går gjennom radene én og én, trimmer tekstfelt, kaster om typer (heltall, desimaltall, dato) og håndterer manglende `Customer ID`. Rader som ikke lar seg rense samles opp separat.
-3. **Load** – setter inn de godkjente radene i `online_retail_staging` med `executemany`.
+2. **Transform** – går gjennom radene én og én, trimmer tekstfelt, kaster om typer (heltall, desimaltall, dato) og håndterer manglende `Customer ID` (blir `NULL`). Rader som ikke lar seg rense samles opp separat.
+3. **Load** – oppretter tabellen `online_retail` fra `sql/onlineRetailUci.sql` hvis den ikke finnes, tømmer den (`TRUNCATE`) slik at scriptet kan kjøres flere ganger uten duplikater, og setter inn de godkjente radene med `executemany`. Alt skjer i én transaksjon: feiler noe underveis, rulles tabellen tilbake til slik den var.
 
-Underveis skriver scriptet ut fremdrift til terminalen, blant annet antall rader som ble hentet, antall som ble godkjent, og antall som feilet.
-
+Underveis skriver scriptet ut fremdrift til terminalen, blant annet antall rader som ble hentet, antall som ble godkjent, og antall som feilet. På hele datasettet (ca. 1 million rader) kan dette ta en stund.
 
 ## Feilhåndtering
 
@@ -123,4 +127,4 @@ Rader som feiler under transformeringen (f.eks. ugyldig dato, tekst der det skal
 data/error/errors_20260917_160000.csv
 ```
 
-Hver rad i denne filen inneholder de opprinnelige (urensede) verdiene pluss en ekstra kolonne, `error_reason`, som beskriver hvorfor raden feilet. Dette gjør det enkelt å gå tilbake og inspisere akkurat hvilke rader som ikke kom med i staging-tabellen, og hvorfor.
+Hver rad i denne filen inneholder de opprinnelige (urensede) verdiene pluss en ekstra kolonne, `error_reason`, som beskriver hvorfor raden feilet. Dette gjør det enkelt å gå tilbake og inspisere akkurat hvilke rader som ikke kom med i tabellen, og hvorfor. Hvis ingen rader feiler, opprettes ingen feilfil.
