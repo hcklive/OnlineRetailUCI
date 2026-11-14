@@ -14,19 +14,14 @@ dependencies = [
     "jupyter",
     "sqlalchemy",
     "scikit-learn",
-    "psycopg[binary]",
+    "psycopg2-binary",
     "python-dotenv"
 ]
 requires-python = ">=3.12"
 authors = [
-    {name = "Hans Kristian Klohs", email = "151678@usn.no"},
-    {name = "Nikodem Jan Niezgoda", email = "273722@usn.no"},
-    {name = "Guleed Ahmed Dirshe", email = "274084@usn.no"}
-]
-maintainers = [
-    {name = "Hans Kristian Klohs", email = "151678@usn.no"},
-    {name = "Nikodem Jan Niezgoda", email = "273722@usn.no"},
-    {name = "Guleed Ahmed Dirshe", email = "274084@usn.no"}
+    {name = "7053", email = "example@example.com"},
+    {name = "7043", email = "example@example.com"},
+    {name = "7047", email = "example@example.com"}
 ]
 description = "BID3000 Home Exam Group Project"
 readme = "README.md"
