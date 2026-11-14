@@ -18,7 +18,7 @@ Et enkelt ETL-prosjekt (Extract, Transform, Load) som leser inn "Online Retail I
 - Git
 - IntelliJ IDEA (valgfritt, men prosjektet er satt opp for det)
 
-## Prosjektstruktur
+## Prosjektstruktur TODO: Oppdater denne
 
 ```
 OnlineRetailUCI/
@@ -82,6 +82,17 @@ OnlineRetailUCI/
    ```
 
    Denne filen skal **aldri** committes til git – den ligger allerede i `.gitignore`.
+
+5. **Åpne Power BI-rapporten**
+
+   Rapporten ligger i `dashboard/OnlineRetailUCI.pbix`. Kjør `python etl.py` først, slik at tabellen `online_retail` er fylt.
+
+   1. Installer [Power BI Desktop](https://powerbi.microsoft.com/desktop/) og åpne `.pbix`-filen.
+   2. Gå til **Hjem → Transformer data → Innstillinger for datakilde** og sjekk at **Server** er `localhost` og **Database** er `Online Retail II UCI` (samme som i `.env`).
+   3. Logg inn under **Database**-fanen med brukernavn og passordet ditt fra `.env`.
+   4. Klikk **Oppdater** for å laste inn dataene på nytt.
+
+   
 
 ## Databaseoppsett
 
