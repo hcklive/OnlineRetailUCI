@@ -48,7 +48,7 @@ OnlineRetailUCI/
    Hvis `.venv` ikke allerede finnes:
 
    ```powershell
-   python -m venv .venv
+   python3.12 -m venv .venv
    ```
 
    Aktiver det:
