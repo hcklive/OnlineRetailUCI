@@ -10,8 +10,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-CSV_PATH = "A) data/online_retail_II.csv"
-ERROR_DIR = "A) data/error"
+CSV_PATH = "../A) data/online_retail_II.csv"
+ERROR_DIR = "../A) data/error"
 SQL_PATH = Path(__file__).parent / "sql" / "onlineRetailUci.sql"
 
 

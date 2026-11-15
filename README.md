@@ -5,7 +5,6 @@ Et enkelt ETL-prosjekt (Extract, Transform, Load) som leser inn "Online Retail I
 ## Innhold
 
 - [Forutsetninger](#forutsetninger)
-- [Prosjektstruktur](#prosjektstruktur)
 - [Oppsett](#oppsett)
 - [Databaseoppsett](#databaseoppsett)
 - [Kjøre pipelinen](#kjøre-pipelinen)
@@ -18,21 +17,6 @@ Et enkelt ETL-prosjekt (Extract, Transform, Load) som leser inn "Online Retail I
 - Git
 - IntelliJ IDEA (valgfritt, men prosjektet er satt opp for det)
 
-## Prosjektstruktur TODO: Oppdater denne
-
-```
-OnlineRetailUCI/
-├── .venv/                  # Virtuelt Python-miljø (ikke i git)
-├── data/
-│   ├── online_retail_II.csv   # Rådata (CSV)
-│   └── error/                 # Rader som feilet under transform() havner her
-├── sql/
-│   └── onlineRetailUci.sql    # Oppretter tabellen online_retail (kjøres av etl.py)
-├── .env                    # Databasekredensialer (ikke i git)
-├── .gitignore
-├── etl.py                  # Selve ETL-scriptet
-└── README.md
-```
 
 ## Oppsett
 
@@ -99,7 +83,7 @@ OnlineRetailUCI/
 Du trenger bare en tom database. Tabellen opprettes automatisk når scriptet kjøres, så du trenger ikke lage den selv.
 
 1. Åpne pgAdmin, høyreklikk **Databases → Create → Database**, og kall den `Online Retail II UCI` (samme navn som `DB_NAME` i `.env`).
-2. Tabellen `online_retail` opprettes av `B) etl.py` ut fra `A) sql`, som inneholder:
+2. Tabellen `online_retail` opprettes av `etl.py` ut fra `onlineRetailUci.sql`, som inneholder:
 
 ```sql
 CREATE TABLE IF NOT EXISTS online_retail (
@@ -124,7 +108,7 @@ python etl.py
 
 Scriptet gjør da følgende, i rekkefølge:
 
-1. **Extract** – leser `A) data` inn som en DataFrame (alt lest som tekst).
+1. **Extract** – leser `online_retail_II.csv` inn som en DataFrame (alt lest som tekst).
 2. **Transform** – går gjennom radene én og én, trimmer tekstfelt, kaster om typer (heltall, desimaltall, dato) og håndterer manglende `Customer ID` (blir `NULL`). Rader som ikke lar seg rense samles opp separat.
 3. **Load** – oppretter tabellen `online_retail` fra `A) sql` hvis den ikke finnes, tømmer den (`TRUNCATE`) slik at scriptet kan kjøres flere ganger uten duplikater, og setter inn de godkjente radene med `executemany`. Alt skjer i én transaksjon: feiler noe underveis, rulles tabellen tilbake til slik den var.
 
@@ -132,10 +116,10 @@ Underveis skriver scriptet ut fremdrift til terminalen, blant annet antall rader
 
 ## Feilhåndtering
 
-Rader som feiler under transformeringen (f.eks. ugyldig dato, tekst der det skal være et tall, eller andre datafeil) blir **ikke** forkastet stille. De samles opp og skrives til en egen CSV-fil under `A) data`, navngitt med tidsstempel:
+Rader som feiler under transformeringen (f.eks. ugyldig dato, tekst der det skal være et tall, eller andre datafeil) blir **ikke** forkastet stille. De samles opp og skrives til en egen CSV-fil under `error`, navngitt med tidsstempel:
 
 ```
-data/error/errors_20260917_160000.csv
+A) data/error/errors_20260917_160000.csv
 ```
 
 Hver rad i denne filen inneholder de opprinnelige (urensede) verdiene pluss en ekstra kolonne, `error_reason`, som beskriver hvorfor raden feilet. Dette gjør det enkelt å gå tilbake og inspisere akkurat hvilke rader som ikke kom med i tabellen, og hvorfor. Hvis ingen rader feiler, opprettes ingen feilfil.
